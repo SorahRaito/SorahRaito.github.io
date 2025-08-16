@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ödeme Geçmişi - Nyx Destek</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4299e1;
+            --secondary-color: #2b6cb0;
+            --bg-color: #f7fafc;
+            --text-color: #2d3748;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --text-color: #e2e8f0;
+            --card-bg: #2d3748;
+            --border-color: #4a5568;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo h1 {
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        /* Payment History Styles */
+        .payment-history {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        .payment-filters {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+        }
+
+        .filter-group select, 
+        .filter-group input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+        }
+
+        .payment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .payment-table th, 
+        .payment-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .payment-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 500;
+        }
+
+        .payment-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status.completed {
+            background-color: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status.pending {
+            background-color: #feebc8;
+            color: #7b341e;
+        }
+
+        .status.failed {
+            background-color: #fed7d7;
+            color: #742a2a;
+        }
+
+        .no-payments {
+            text-align: center;
+            padding: 40px 0;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        /* Dark Mode Toggle */
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+        }
+
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+            margin-right: 10px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #4299e1;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        #theme-text {
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .payment-filters {
+                flex-direction: column;
+            }
+            
+            .filter-group {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .filter-group select, 
+            .filter-group input {
+                width: 100%;
+            }
+            
+            .payment-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <h1>Nyx Destek</h1>
+            </div>
+            <div class="user-actions">
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="theme-toggle">
+                        <input type="checkbox" id="theme-toggle" />
+                        <span class="slider round"></span>
+                    </label>
+                    <span id="theme-text">Dark Mode</span>
+                </div>
+                <a href="index.html" class="btn">Ana Sayfaya Dön</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="payment-history">
+            <h1 class="page-title">Ödeme Geçmişi</h1>
+            
+            <div class="payment-filters">
+                <div class="filter-group">
+                    <label for="date-filter">Tarih:</label>
+                    <select id="date-filter">
+                        <option value="all">Tüm Zamanlar</option>
+                        <option value="today">Bugün</option>
+                        <option value="week">Bu Hafta</option>
+                        <option value="month">Bu Ay</option>
+                        <option value="year">Bu Yıl</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label for="status-filter">Durum:</label>
+                    <select id="status-filter">
+                        <option value="all">Tümü</option>
+                        <option value="completed">Tamamlandı</option>
+                        <option value="pending">Bekliyor</option>
+                        <option value="failed">Başarısız</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <input type="text" id="search-input" placeholder="Ara...">
+                    <button class="btn" id="search-btn">Ara</button>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="payment-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>İşlem Tarihi</th>
+                            <th>Açıklama</th>
+                            <th>Tutar</th>
+                            <th>Durum</th>
+                            <th>İşlem No</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payment-list">
+                        <!-- Payment items will be dynamically inserted here -->
+                    </tbody>
+                </table>
+                <div id="no-payments" class="no-payments" style="display: none;">
+                    <p>Gösterilecek ödeme bulunamadı.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Sample payment data (in a real app, this would come from your backend)
+        const payments = [
+            {
+                id: 1,
+                date: '2023-06-15 14:30:22',
+                description: 'Premium Üyelik (1 Aylık)',
+                amount: '₺99.99',
+                status: 'completed',
+                transactionId: 'TXN123456'
+            },
+            {
+                id: 2,
+                date: '2023-06-10 09:15:45',
+                description: 'Kredi Yükleme (1000 Kredi)',
+                amount: '₺49.99',
+                status: 'completed',
+                transactionId: 'TXN123457'
+            },
+            {
+                id: 3,
+                date: '2023-06-05 16:20:10',
+                description: 'VIP Üyelik (3 Aylık)',
+                amount: '₺249.99',
+                status: 'pending',
+                transactionId: 'TXN123458'
+            },
+            {
+                id: 4,
+                date: '2023-05-28 11:05:33',
+                description: 'Kredi Yükleme (500 Kredi)',
+                amount: '₺24.99',
+                status: 'failed',
+                transactionId: 'TXN123459'
+            }
+        ];
+
+        // DOM Elements
+        const paymentList = document.getElementById('payment-list');
+        const dateFilter = document.getElementById('date-filter');
+        const statusFilter = document.getElementById('status-filter');
+        const searchInput = document.getElementById('search-input');
+        const searchBtn = document.getElementById('search-btn');
+        const noPayments = document.getElementById('no-payments');
+
+        // Initialize the page
+        function init() {
+            displayPayments(payments);
+            setupEventListeners();
+            loadThemePreference();
+        }
+
+        // Display payments in the table
+        function displayPayments(paymentsToShow) {
+            if (paymentsToShow.length === 0) {
+                paymentList.innerHTML = '';
+                noPayments.style.display = 'block';
+                return;
+            }
+
+            noPayments.style.display = 'none';
+            paymentList.innerHTML = '';
+
+            paymentsToShow.forEach((payment, index) => {
+                const row = document.createElement('tr');
+                
+                // Format date
+                const formattedDate = new Date(payment.date).toLocaleString('tr-TR');
+                
+                // Determine status class and text
+                let statusClass = '';
+                let statusText = '';
+                
+                switch(payment.status) {
+                    case 'completed':
+                        statusClass = 'completed';
+                        statusText = 'Tamamlandı';
+                        break;
+                    case 'pending':
+                        statusClass = 'pending';
+                        statusText = 'Bekliyor';
+                        break;
+                    case 'failed':
+                        statusClass = 'failed';
+                        statusText = 'Başarısız';
+                        break;
+                }
+
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${formattedDate}</td>
+                    <td>${payment.description}</td>
+                    <td>${payment.amount}</td>
+                    <td><span class="status ${statusClass}">${statusText}</span></td>
+                    <td>${payment.transactionId}</td>
+                `;
+                
+                paymentList.appendChild(row);
+            });
+        }
+
+        // Filter payments based on selected filters
+        function filterPayments() {
+            const dateFilterValue = dateFilter.value;
+            const statusFilterValue = statusFilter.value;
+            const searchTerm = searchInput.value.toLowerCase();
+
+            const filteredPayments = payments.filter(payment => {
+                // Filter by date
+                if (dateFilterValue !== 'all') {
+                    const paymentDate = new Date(payment.date);
+                    const today = new Date();
+                    
+                    if (dateFilterValue === 'today') {
+                        if (paymentDate.toDateString() !== today.toDateString()) {
+                            return false;
+                        }
+                    } else if (dateFilterValue === 'week') {
+                        const oneWeekAgo = new Date();
+                        oneWeekAgo.setDate(today.getDate() - 7);
+                        if (paymentDate < oneWeekAgo) {
+                            return false;
+                        }
+                    } else if (dateFilterValue === 'month') {
+                        if (paymentDate.getMonth() !== today.getMonth() || 
+                            paymentDate.getFullYear() !== today.getFullYear()) {
+                            return false;
+                        }
+                    } else if (dateFilterValue === 'year') {
+                        if (paymentDate.getFullYear() !== today.getFullYear()) {
+                            return false;
+                        }
+                    }
+                }
+
+                // Filter by status
+                if (statusFilterValue !== 'all' && payment.status !== statusFilterValue) {
+                    return false;
+                }
+
+                // Filter by search term
+                if (searchTerm && 
+                    !payment.description.toLowerCase().includes(searchTerm) && 
+                    !payment.transactionId.toLowerCase().includes(searchTerm)) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            displayPayments(filteredPayments);
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            dateFilter.addEventListener('change', filterPayments);
+            statusFilter.addEventListener('change', filterPayments);
+            searchBtn.addEventListener('click', filterPayments);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    filterPayments();
+                }
+            });
+
+            // Dark mode toggle
+            const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+            if (toggleSwitch) {
+                toggleSwitch.addEventListener('change', switchTheme);
+            }
+        }
+
+        // Theme switching functionality
+        function switchTheme(e) {
+            if (e.target.checked) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                document.getElementById('theme-text').textContent = 'Light Mode';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                document.getElementById('theme-text').textContent = 'Dark Mode';
+            }    
+        }
+
+        // Load theme preference from localStorage
+        function loadThemePreference() {
+            const currentTheme = localStorage.getItem('theme');
+            const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+            
+            if (currentTheme) {
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                if (currentTheme === 'dark' && toggleSwitch) {
+                    toggleSwitch.checked = true;
+                    document.getElementById('theme-text').textContent = 'Light Mode';
+                }
+            } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                if (toggleSwitch) {
+                    toggleSwitch.checked = true;
+                    document.getElementById('theme-text').textContent = 'Light Mode';
+                }
+            }
+        }
+
+        // Initialize the page when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

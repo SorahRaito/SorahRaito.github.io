@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anketler - Nyx Destek</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/feedback.css">
+    <style>
+        :root {
+            --primary-color: #1976d2;
+            --secondary-color: #1565c0;
+            --text-color: #333;
+            --bg-color: #ffffff;
+            --light-bg: #f5f5f5;
+            --white: #ffffff;
+            --card-bg: #ffffff;
+            --card-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --header-bg: #1976d2;
+            --border-color: #e0e0e0;
+            --success-color: #4caf50;
+            --warning-color: #ff9800;
+            --danger-color: #f44336;
+            --info-color: #2196f3;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a202c;
+            --text-color: #e2e8f0;
+            --light-bg: #2d3748;
+            --card-bg: #2d3748;
+            --header-bg: #1a202c;
+            --border-color: #4a5568;
+            --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background-color: var(--header-bg);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .logo p {
+            margin: 5px 0 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .surveys-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .page-header p {
+            color: var(--text-color);
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .survey-card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .survey-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .survey-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .survey-title {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin: 0;
+        }
+
+        .survey-meta {
+            display: flex;
+            gap: 15px;
+        }
+
+        .survey-date, .survey-status {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .survey-status.active {
+            color: var(--success-color);
+        }
+
+        .survey-status.ended {
+            color: var(--danger-color);
+        }
+
+        .survey-status.coming-soon {
+            color: var(--warning-color);
+        }
+
+        .survey-description {
+            margin-bottom: 20px;
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .survey-options {
+            margin-bottom: 20px;
+        }
+
+        .option-item {
+            margin-bottom: 15px;
+            background-color: var(--light-bg);
+            padding: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+            border: 1px solid var(--border-color);
+        }
+
+        .option-item:hover {
+            background-color: rgba(25, 118, 210, 0.1);
+            transform: translateX(5px);
+        }
+
+        .option-item.selected {
+            background-color: rgba(25, 118, 210, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .option-text {
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .vote-count {
+            font-size: 0.8rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .survey-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(25, 118, 210, 0.1);
+        }
+
+        .btn-disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .survey-results {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: var(--light-bg);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .survey-results h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .no-surveys {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .no-surveys i {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            opacity: 0.7;
+        }
+
+        .no-surveys h3 {
+            margin-bottom: 10px;
+            color: var(--text-color);
+        }
+
+        .no-surveys p {
+            color: var(--text-color);
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        nav a:hover {
+            opacity: 0.8;
+        }
+
+        nav a i {
+            font-size: 0.9em;
+        }
+
+        .theme-switch-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: 20px;
+        }
+
+        .theme-switch {
+            display: inline-block;
+            height: 24px;
+            position: relative;
+            width: 50px;
+        }
+
+        .theme-switch input {
+            display: none;
+        }
+
+        .slider {
+            background-color: #ccc;
+            bottom: 0;
+            cursor: pointer;
+            left: 0;
+            position: absolute;
+            right: 0;
+            top: 0;
+            transition: .4s;
+        }
+
+        .slider:before {
+            background-color: #fff;
+            bottom: 4px;
+            content: "";
+            height: 16px;
+            left: 4px;
+            position: absolute;
+            transition: .4s;
+            width: 16px;
+        }
+
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .slider.round {
+            border-radius: 34px;
+        }
+
+        .slider.round:before {
+            border-radius: 50%;
+        }
+
+        #theme-text {
+            color: white;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        [data-theme="dark"] #theme-text {
+            color: #e2e8f0;
+        }
+
+        footer {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 60px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--primary-color);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 999;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+
+        @media (max-width: 768px) {
+            .survey-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .survey-meta {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .survey-actions {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <h1>Nyx Destek</h1>
+                    <p>Anketler</p>
+                </div>
+                <div class="theme-switch-wrapper">
+                    <label class="theme-switch" for="theme-toggle">
+                        <input type="checkbox" id="theme-toggle" />
+                        <span class="slider round"></span>
+                    </label>
+                    <span id="theme-text">Dark Mode</span>
+                </div>
+            </div>
+            <nav>
+                <a href="index.html"><i class="fas fa-home"></i> Ana Sayfa</a>
+                <a href="#"><i class="fas fa-info-circle"></i> Hakkımızda</a>
+                <a href="#"><i class="fas fa-envelope"></i> İletişim</a>
+                <a href="yorumlar.html"><i class="fas fa-comments"></i> Yorumlar</a>
+                <a href="sistem-durumu.html"><i class="fas fa-server"></i> Sistem Durumu</a>
+                <a href="surum-notlari.html"><i class="fas fa-code-branch"></i> Sürüm Notları</a>
+                <a href="anketler.html" class="active"><i class="fas fa-poll"></i> Anketler</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="surveys-container">
+        <div class="page-header">
+            <h1>Anketler</h1>
+            <p>Görüşleriniz bizim için değerli! Aşağıdaki anketlere katılarak bize destek olabilirsiniz.</p>
+        </div>
+
+        <div id="surveys-list">
+            <!-- Anketler JavaScript ile buraya eklenecek -->
+        </div>
+    </div>
+
+    <a href="#" id="back-to-top" class="back-to-top" title="Yukarı Çık">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Nyx Destek. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Theme switcher
+        const toggleSwitch = document.querySelector('.theme-switch input[type="checkbox"]');
+        const currentTheme = localStorage.getItem('theme');
+        
+        if (currentTheme) {
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            if (currentTheme === 'dark') {
+                toggleSwitch.checked = true;
+                document.getElementById('theme-text').textContent = 'Light Mode';
+            }
+        }
+        
+        function switchTheme(e) {
+            if (e.target.checked) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                document.getElementById('theme-text').textContent = 'Light Mode';
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                document.getElementById('theme-text').textContent = 'Dark Mode';
+            }    
+        }
+        
+        toggleSwitch.addEventListener('change', switchTheme, false);
+        
+        // Check for system preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches && !currentTheme) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            toggleSwitch.checked = true;
+            document.getElementById('theme-text').textContent = 'Light Mode';
+        }
+
+        // Back to top button
+        const backToTopButton = document.getElementById('back-to-top');
+        
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopButton.classList.add('visible');
+            } else {
+                backToTopButton.classList.remove('visible');
+            }
+        });
+        
+        backToTopButton.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Survey Data
+        const surveys = [
+            {
+                id: 1,
+                title: 'Memnuniyet Anketi',
+                description: 'Hizmetlerimizden ne kadar memnun kaldınız? Görüşleriniz bizim için değerli.',
+                status: 'active',
+                startDate: '2025-08-10',
+                endDate: '2025-09-10',
+                options: [
+                    { id: 1, text: 'Çok Memnun', votes: 45 },
+                    { id: 2, text: 'Memnun', votes: 78 },
+                    { id: 3, text: 'Kararsızım', votes: 23 },
+                    { id: 4, text: 'Memnun Değilim', votes: 12 },
+                    { id: 5, text: 'Hiç Memnun Değilim', votes: 5 }
+                ],
+                totalVotes: 163,
+                userVoted: false
+            },
+            {
+                id: 2,
+                title: 'Yeni Özellik İstekleri',
+                description: 'Hangi yeni özellikleri görmek istersiniz? En çok oy alan özellikleri öncelikli olarak ekleyeceğiz.',
+                status: 'active',
+                startDate: '2025-08-15',
+                endDate: '2025-09-15',
+                options: [
+                    { id: 1, text: 'Canlı Destek Sohbeti', votes: 92 },
+                    { id: 2, text: 'Daha Fazla Ödeme Seçeneği', votes: 45 },
+                    { id: 3, text: 'Mobil Uygulama', votes: 78 },
+                    { id: 4, text: 'Detaylı Kullanım İstatistikleri', votes: 36 },
+                    { id: 5, text: 'Yeni Tema Seçenekleri', votes: 27 }
+                ],
+                totalVotes: 278,
+                userVoted: true
+            },
+            {
+                id: 3,
+                title: 'Hizmet Kalitesi Değerlendirmesi',
+                description: 'Aldığınız hizmetin kalitesini nasıl değerlendirirsiniz?',
+                status: 'upcoming',
+                startDate: '2025-09-01',
+                endDate: '2025-09-30',
+                options: [
+                    { id: 1, text: 'Mükemmel', votes: 0 },
+                    { id: 2, text: 'İyi', votes: 0 },
+                    { id: 3, text: 'Orta', votes: 0 },
+                    { id: 4, text: 'Kötü', votes: 0 },
+                    { id: 5, text: 'Çok Kötü', votes: 0 }
+                ],
+                totalVotes: 0,
+                userVoted: false
+            }
+        ];
+
+        // Render Surveys
+        function renderSurveys() {
+            const surveysList = document.getElementById('surveys-list');
+            
+            if (surveys.length === 0) {
+                surveysList.innerHTML = `
+                    <div class="no-surveys">
+                        <i class="fas fa-clipboard-question"></i>
+                        <h3>Şu anda aktif anket bulunmuyor</h3>
+                        <p>Yakında yeni anketler eklenecektir. Lütfen daha sonra tekrar kontrol ediniz.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let surveysHTML = '';
+
+            surveys.forEach(survey => {
+                const isActive = survey.status === 'active';
+                const isUpcoming = survey.status === 'upcoming';
+                const isEnded = survey.status === 'ended';
+                
+                let statusClass = '';
+                let statusText = '';
+                
+                if (isActive) {
+                    statusClass = 'active';
+                    statusText = 'Aktif';
+                } else if (isUpcoming) {
+                    statusClass = 'coming-soon';
+                    statusText = 'Yakında';
+                } else {
+                    statusClass = 'ended';
+                    statusText = 'Sonlandı';
+                }
+
+                // Format dates
+                const startDate = new Date(survey.startDate).toLocaleDateString('tr-TR');
+                const endDate = new Date(survey.endDate).toLocaleDateString('tr-TR');
+
+                let optionsHTML = '';
+                
+                if (survey.userVoted || isEnded) {
+                    // Show results
+                    survey.options.forEach(option => {
+                        const percentage = survey.totalVotes > 0 
+                            ? Math.round((option.votes / survey.totalVotes) * 100) 
+                            : 0;
+                            
+                        optionsHTML += `
+                            <div class="option-item">
+                                <div class="option-text">${option.text}</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${percentage}%"></div>
+                                </div>
+                                <div class="vote-count">
+                                    ${option.votes} oy (%${percentage})
+                                </div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    // Show voting options
+                    survey.options.forEach(option => {
+                        optionsHTML += `
+                            <div class="option-item" data-option-id="${option.id}" onclick="selectOption(this, ${survey.id}, ${option.id})">
+                                <div class="option-text">${option.text}</div>
+                            </div>
+                        `;
+                    });
+                }
+
+                surveysHTML += `
+                    <div class="survey-card" id="survey-${survey.id}">
+                        <div class="survey-header">
+                            <h2 class="survey-title">${survey.title}</h2>
+                            <div class="survey-meta">
+                                <span class="survey-date">
+                                    <i class="far fa-calendar-alt"></i> ${startDate} - ${endDate}
+                                </span>
+                                <span class="survey-status ${statusClass}">
+                                    <i class="fas fa-circle"></i> ${statusText}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="survey-description">
+                            ${survey.description}
+                        </div>
+                        <div class="survey-options">
+                            ${optionsHTML}
+                        </div>
+                        <div class="survey-actions">
+                            ${!survey.userVoted && isActive ? `
+                                <button class="btn btn-primary" id="vote-btn-${survey.id}" onclick="submitVote(${survey.id})" disabled>
+                                    <i class="fas fa-vote-yea"></i> Oyla
+                                </button>
+                            ` : ''}
+                            ${survey.userVoted || isEnded ? `
+                                <div class="total-votes">
+                                    <i class="fas fa-users"></i> Toplam ${survey.totalVotes} oy kullanıldı
+                                </div>
+                            ` : ''}
+                            ${isUpcoming ? `
+                                <button class="btn btn-outline" disabled>
+                                    <i class="far fa-clock"></i> Yakında Başlayacak
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            surveysList.innerHTML = surveysHTML;
+        }
+
+        // Select option
+        function selectOption(element, surveyId, optionId) {
+            // Remove selected class from all options in this survey
+            const surveyElement = document.getElementById(`survey-${surveyId}`);
+            const allOptions = surveyElement.querySelectorAll('.option-item');
+            allOptions.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selected class to clicked option
+            element.classList.add('selected');
+            
+            // Enable vote button
+            const voteButton = document.getElementById(`vote-btn-${surveyId}`);
+            if (voteButton) {
+                voteButton.disabled = false;
+            }
+            
+            // Store selected option
+            const survey = surveys.find(s => s.id === surveyId);
+            if (survey) {
+                survey.selectedOptionId = optionId;
+            }
+        }
+
+        // Submit vote
+        function submitVote(surveyId) {
+            const survey = surveys.find(s => s.id === surveyId);
+            if (!survey || !survey.selectedOptionId) return;
+            
+            // In a real app, you would send this to your backend
+            const selectedOption = survey.options.find(opt => opt.id === survey.selectedOptionId);
+            if (selectedOption) {
+                selectedOption.votes++;
+                survey.totalVotes++;
+                survey.userVoted = true;
+                
+                // Show success message
+                alert('Oyunuz başarıyla kaydedildi! Teşekkür ederiz.');
+                
+                // Re-render the survey to show results
+                renderSurveys();
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSurveys();
+        });
+    </script>
+</body>
+</html>
